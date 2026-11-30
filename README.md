@@ -177,3 +177,7 @@ Official guidance:
 [BrewPage](https://brewpage.app) ·
 [MCP server](https://github.com/kochetkov-ma/brewpage-openapi) ·
 [Cookbook](https://github.com/kochetkov-ma/brewpage-cookbook)
+
+---
+
+Also by the author: [Yasna](https://yasna.bot) — a personal AI assistant for work and family: reminders, shopping, budget and plans in one chat.
