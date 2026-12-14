@@ -92,7 +92,22 @@ test("native n8n 3.5.8 executes installed node with stubbed transport and saniti
         "NODE_OPTIONS=--require=/artifact/tests/native-preload.cjs",
         "docker.n8n.io/n8nio/n8n:3.5.8",
         "-c",
-        "node /artifact/tests/native-prepare.cjs && (test ! -f /tmp/native-credentials.json || n8n import:credentials --input=/tmp/native-credentials.json) && n8n import:workflow --input=/tmp/native-workflow.json && n8n execute --id=brewpage-local-fixture",
+        `set -eu
+         node /artifact/tests/native-prepare.cjs
+         if [ -f /tmp/native-credentials.json ]; then
+           # On a fresh n8n 3 database only the main process seeds encryption keys.
+           N8N_DISABLE_UI=true n8n start &
+           pid=$!
+           until wget -qO /dev/null http://127.0.0.1:5678/healthz/readiness; do
+             kill -0 "$pid"
+             sleep 1
+           done
+           kill -TERM "$pid"
+           wait "$pid"
+           n8n import:credentials --input=/tmp/native-credentials.json
+         fi
+         n8n import:workflow --input=/tmp/native-workflow.json
+         n8n execute --id=brewpage-local-fixture`,
       ],
       { encoding: "utf8", timeout: 60000, maxBuffer: 4 * 1024 * 1024 },
     );
