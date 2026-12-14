@@ -126,7 +126,7 @@ npm run format
 npm run lint
 npm run build
 npm test
-npm run test:native   # Docker: runs the built node inside n8n 2.44.7
+npm run test:native   # Docker: runs the built node inside n8n 3.5.8
 ```
 
 Development pins: `@n8n/node-cli` 0.55.5, `n8n-workflow` 2.44.2 (the host
@@ -142,7 +142,7 @@ and cannot be resent after a 401.
 
 ## Host dependency advisory
 
-The tested n8n 2.44.7 host's SDK includes Zod 3.25.76, affected by
+The previously tested n8n 2.44.7 host's SDK includes Zod 3.25.76, affected by
 [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)
 (memory exhaustion from oversized constrained collections). The published fix is
 Zod 4.6.6; replacing the host's 3.x API with that major version has not been
