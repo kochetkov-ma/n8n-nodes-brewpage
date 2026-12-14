@@ -4,8 +4,8 @@ const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 const fs = require("node:fs");
 
-test("native n8n 2.44.7 executes installed node with stubbed transport and sanitized logs", (t) => {
-  // GIVEN the digest-pinned engine, read-only package and synthetic response secrets.
+test("native n8n 3.5.8 executes installed node with stubbed transport and sanitized logs", (t) => {
+  // GIVEN the version-pinned engine, read-only package and synthetic response secrets.
   const root = path.resolve(__dirname, "..");
   const temporary = fs.mkdtempSync(path.join(root, ".native-package-"));
   t.after(() => fs.rmSync(temporary, { recursive: true, force: true }));
@@ -90,9 +90,24 @@ test("native n8n 2.44.7 executes installed node with stubbed transport and sanit
         `BREWPAGE_NATIVE_FIXTURE=${row.name}`,
         "-e",
         "NODE_OPTIONS=--require=/artifact/tests/native-preload.cjs",
-        "docker.n8n.io/n8nio/n8n@sha256:942bc274709f27f99f7c6024a785d8e8f75ac06838cabcba448abb8d9127ec7b",
+        "docker.n8n.io/n8nio/n8n:3.5.8",
         "-c",
-        "node /artifact/tests/native-prepare.cjs && (test ! -f /tmp/native-credentials.json || n8n import:credentials --input=/tmp/native-credentials.json) && n8n import:workflow --input=/tmp/native-workflow.json && n8n execute --id=brewpage-local-fixture",
+        `set -eu
+         node /artifact/tests/native-prepare.cjs
+         if [ -f /tmp/native-credentials.json ]; then
+           # On a fresh n8n 3 database only the main process seeds encryption keys.
+           N8N_DISABLE_UI=true n8n start &
+           pid=$!
+           until wget -qO /dev/null http://127.0.0.1:5678/healthz/readiness; do
+             kill -0 "$pid"
+             sleep 1
+           done
+           kill -TERM "$pid"
+           wait "$pid"
+           n8n import:credentials --input=/tmp/native-credentials.json
+         fi
+         n8n import:workflow --input=/tmp/native-workflow.json
+         n8n execute --id=brewpage-local-fixture`,
       ],
       { encoding: "utf8", timeout: 60000, maxBuffer: 4 * 1024 * 1024 },
     );
