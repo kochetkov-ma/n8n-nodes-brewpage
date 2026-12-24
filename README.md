@@ -178,6 +178,8 @@ Official guidance:
 [MCP server](https://github.com/kochetkov-ma/brewpage-openapi) ·
 [Cookbook](https://github.com/kochetkov-ma/brewpage-cookbook)
 
+[brewpage-templates](https://github.com/kochetkov-ma/brewpage-templates) has the code of the 27 official templates, one HTML file each, such as games, forms, polls and planners that save what visitors enter.
+
 ---
 
 Also by the author: [Yasna](https://yasna.bot) — a personal AI assistant for work and family: reminders, shopping, budget and plans in one chat.
