@@ -1,0 +1,84 @@
+# Values of this review. An edit here changes no file: /brewcode:superreview-setup upgrade "<what changed>" does.
+@@ PROJECT_NAME
+n8n-nodes-brewpage
+@@ ARBITER_AGENT
+general-purpose
+@@ SCOPE_AGENT
+task-tracker
+@@ TRACKER_LABEL
+.claude/features board and GitHub issues (read-only)
+@@ SPEC_LOCATION
+.claude/features/tasks/*/spec*.md, .claude/features/tasks/*/design.md
+@@ PLAN_LOCATION
+.claude/features/**
+@@ POLICY_LOCATION
+AGENTS.md, CLAUDE.md, .claude/rules/**, .claude/convention/**
+@@ TEAM_NOTE
+saved n8n workflows of other people depend on the surfaces below
+@@ PATHSPEC
+'nodes/**' 'credentials/**' 'tests/**' 'package.json' 'tsconfig.json' 'eslint.config.mjs' '.github/workflows/*.yml'
+@@ BOARD_DIRS
+'.claude/features'
+@@ TASK_ID_RE
+(T|BUG|M)-[A-Z0-9]+(-[A-Z0-9]+)*
+@@ FILE_GROUP_MAP
+| Group | Paths | Agent |
+|---|---|---|
+| node | `nodes/**`, `credentials/**` | `node-dev` |
+| tests | `tests/**` | `node-dev` |
+| build and release | `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.mjs`, `.github/workflows/**` | `node-dev` |
+| everything else | any other path | `DEGRADED -> Explore` |
+@@ RULE_POINTER_TABLE
+| File | What it decides |
+|---|---|
+| `AGENTS.md` | which checks a change needs; no tokens or management links in output or logs |
+| `.claude/convention/project-architecture.md` | where versions live, how a release starts, why the node is one file without retry |
+| `.claude/convention/reference-patterns.md` | what to copy for an input check, an option, an output field, a credential call |
+| `.claude/convention/testing-conventions.md` | form of a test, native case names, fake secrets |
+| `.claude/rules/tasks.md` | how board tasks change |
+@@ FOCUS_TABLE
+| Rank | Focus |
+|---|---|
+| 1 | correctness |
+| 2 | architecture and borders |
+| 3 | reuse |
+| 4 | pinned versions |
+| 5 | business requirements |
+@@ SHARED_SURFACES_TABLE
+| Surface | Paths | Who depends on it |
+|---|---|---|
+| Node parameters, node `version`, output fields | `nodes/BrewPage/BrewPage.node.ts` | saved workflows of every user |
+| Credential name and fields | `credentials/BrewPageOwnerApi.credentials.ts` | stored credentials of every user |
+| Package manifest | `package.json`, `package-lock.json` | npm users, n8n verification |
+| CI and npm publish | `.github/workflows/*.yml` | every pull request and release |
+@@ GATES
+gate format . node_modules npm run format
+gate lint . node_modules npm run lint
+gate build . node_modules npm run build
+gate test . dist npm test
+@@ PROJECT_INVARIANTS_TABLE
+| Invariant | This project | Drift signal |
+|---|---|---|
+| Planned scale | One request per item, content up to 5 MiB, no polling (`README.md`); load not stated in this project | `intent#scale`: queue, cache, retry or polling added to `nodes/BrewPage/BrewPage.node.ts` |
+| Testing policy | Table-driven unit tests against the built `dist`, plus one native run in a pinned n8n image (`.claude/convention/testing-conventions.md`, `.github/workflows/ci.yml`) | `intent#tests`: a new test file or framework where a row in `cases` is enough |
+| Dependency policy | No runtime dependency; only peer is `n8n-workflow`; exact dev versions (`README.md`, `package.json`) | `intent#deps`: a `dependencies` block or a version range in `devDependencies` |
+| File layout policy | n8n starter layout; all node code in one file (`README.md`, `.claude/convention/project-architecture.md`) | `intent#files`: a helper module beside `nodes/BrewPage/BrewPage.node.ts` |
+| Architecture stance | One operation, one fixed error, no retry and no anonymous fallback (`README.md`) | `intent#arch`: a service layer, a second error text or a second request path |
+@@ DRIFT_EXAMPLES_TABLE
+| Rule | Looks like here |
+|---|---|
+| `intent#scope` | An update or delete operation in `nodes/BrewPage/BrewPage.node.ts` while the task asked only for a publish option |
+| `intent#deps` | An HTTP client next to `httpRequest` of n8n, or a validation library in `package.json` |
+| `intent#policy` | An owner token, management link or raw service message in node output, errors or test logs |
+| `intent#skip` | Existing parameter renamed or moved, or node `version` raised, without the owner's word: saved workflows lose their value, see 0.1.5 in `CHANGELOG.md` |
+| `intent#artifacts` | `dist/` or a `*.tgz` file committed |
+| `intent#tests` | `cases.length` in `tests/publish.test.cjs` changed while no row was added |
+@@ EVIDENCE_COMMANDS_BASH
+```bash
+git diff --stat HEAD
+git log --oneline -10
+git status --short
+git diff --name-status --diff-filter=A HEAD
+git diff HEAD -- package.json package-lock.json
+git ls-files 'tests/*.test.cjs' | wc -l
+```
