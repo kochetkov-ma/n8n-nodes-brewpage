@@ -1,3 +1,16 @@
 dist
 node_modules
 *.tgz
+
+!/.claude/
+!/.mcp.json
+.claude/settings.local.json
+.claude/scheduled_tasks*
+.claude/agent-memory*/
+.claude/logs/
+.claude/plans/
+.claude/reports/
+.claude/tasks/
+.claude/worktrees/
+.claude/teams/*/trace.*
+.claude/**/__pycache__/
