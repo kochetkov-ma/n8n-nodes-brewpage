@@ -1,5 +1,6 @@
 ---
 name: node-dev
+update_every: 10d
 description: "Changes the BrewPage n8n node, its owner credential, tests, CI workflows and npm release files. Triggers: BrewPage node, owner credential, node option, native test, CI workflow, version bump."
 model: inherit
 maxTurns: 120

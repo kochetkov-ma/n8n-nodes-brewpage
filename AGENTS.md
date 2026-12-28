@@ -1,3 +1,8 @@
+---
+last_updated: "2026-12-14"
+update_every: 10d
+---
+
 # BrewPage for n8n
 
 This is a community node, not the hosted service. Compare the [node](nodes/BrewPage/BrewPage.node.ts) and [credential type](credentials/BrewPageOwnerApi.credentials.ts) with the [usage guide](README.md) when changing inputs or output. Keep ordinary publishing credential-free; never expose tokens or management links in output or logs.
